@@ -93,7 +93,7 @@ kbd {
 }
 
 /* ── People ───────────────────────────────────────── */
-.people { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; overflow: auto; }
+.people { list-style: none; margin: 0; padding: 9px 2px 2px; display: grid; gap: 14px; overflow-y: auto; overflow-x: hidden; }
 .person {
   --c: var(--muted);
   display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center;
@@ -130,7 +130,7 @@ kbd {
 .composure-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; }
 .person.cracked .composure > i { background: var(--red-2); }
 .person.cracked .composure-label { color: var(--red-2); }
-.person.on-line { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 24px -4px var(--c); transform: translateX(4px); }
+.person.on-line { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 18px -6px var(--c); }
 .on-line-tag {
   position: absolute; top: -8px; right: 8px; display: none; align-items: center; gap: 5px;
   padding: 1px 7px; border-radius: 10px; background: var(--c); color: var(--ink);
@@ -293,3 +293,9 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── Scrollbars ───────────────────────────────────── */
+* { scrollbar-width: thin; scrollbar-color: #4a4337 transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #4a4337; border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
