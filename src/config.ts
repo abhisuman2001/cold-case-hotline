@@ -19,9 +19,9 @@ export const config = {
   publicBaseUrl: str("PUBLIC_BASE_URL", "http://localhost:8080").replace(/\/$/, ""),
 
   claude: {
-    model: str("CLAUDE_MODEL", "claude-opus-5-5"),
-    effort: str("CLAUDE_EFFORT", "low") as "low" | "medium" | "high",
-    fastMode: bool("CLAUDE_FAST_MODE", false),
+    model: str("LLM_MODEL", "claude-opus-5-5"),
+    effort: (["low", "medium", "high"].includes(str("LLM_EFFORT")) ? str("LLM_EFFORT") : "low") as "low" | "medium" | "high",
+    fastMode: bool("LLM_FAST_MODE", false),
   },
 
   twilio: {
