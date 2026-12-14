@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cold Case Hotline</title>
+  <meta name="description" content="Call a detective hotline, interrogate AI suspects, and crack a cold case over the phone." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/board.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">☎</span>
+      <div>
+        <div class="brand-name">Cold Case Hotline</div>
+        <div class="brand-sub">Port Bellamy Police · Cold Case Unit</div>
+      </div>
+    </div>
+    <div class="case-title">
+      <span class="case-no" id="caseNo">CASE 001</span>
+      <span id="caseTitle">The Last Toast at Harrow House</span>
+    </div>
+    <div class="status">
+      <div class="stat"><span class="stat-label">Detective</span><span id="detective">—</span></div>
+      <div class="stat"><span class="stat-label">On the line</span><span id="clock">00:00</span></div>
+      <div class="stat"><span class="stat-label">Strikes</span><span id="strikes" class="strikes">○○○</span></div>
+      <div class="stat"><span class="stat-label">Evidence</span><span id="evidenceCount">0 / 0</span></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Suspects -->
+    <aside class="panel suspects" aria-label="People on the case">
+      <h2 class="panel-title">The People</h2>
+      <ul id="people" class="people"></ul>
+      <div class="keypad-tip">
+        <strong>Keypad shortcuts</strong><br />
+        <kbd>0</kbd> back to Sam &nbsp; <kbd>9</kbd> hint
+      </div>
+    </aside>
+
+    <!-- Corkboard -->
+    <section class="cork" aria-label="Evidence board">
+      <svg id="strings" class="strings" aria-hidden="true"></svg>
+      <div id="intro" class="intro card-paper">
+        <div class="stamp-small">CONFIDENTIAL</div>
+        <h1>New Year's Eve, 2011.</h1>
+        <p>
+          Hotel owner <b>Victor Harrow</b> leaves his own party to make a phone call in his study.
+          Forty minutes later he's dead at his desk, a poisoned glass of champagne beside him.
+          Three suspects. No charges. The case went cold.
+        </p>
+        <p class="intro-how">
+          <b>How to play.</b> Call the hotline. Archivist <b>Sam Reyes</b> pulls records and patches you
+          through to the suspects. Catch them in their lies, confront them with evidence, and make
+          your accusation through Sam: <i>who, why, and how</i>. They'll remember you next time you call.
+        </p>
+      </div>
+      <div id="evidence" class="evidence"></div>
+      <div id="closed" class="closed hidden" role="status">
+        <div class="closed-stamp">CASE CLOSED</div>
+        <div class="closed-rank">Rank: <span id="rank">Detective</span></div>
+      </div>
+    </section>
+
+    <!-- Transcript -->
+    <aside class="panel transcript-panel" aria-label="Live transcript">
+      <h2 class="panel-title">Line Tap <span id="liveDot" class="live-dot" title="Live"></span></h2>
+      <ol id="transcript" class="transcript" aria-live="polite">
+        <li class="empty">The line is quiet. Place a call to begin.</li>
+      </ol>
+    </aside>
+  </main>
+
+  <footer class="dock">
+    <div class="dock-call">
+      <button id="callBtn" class="call-btn" type="button" disabled>
+        <span class="call-icon" aria-hidden="true">☎</span>
+        <span id="callLabel">Call the hotline</span>
+      </button>
+      <button id="muteBtn" class="ghost-btn hidden" type="button">Mute</button>
+      <div id="callHint" class="dock-hint">Use headphones for the best experience.</div>
+    </div>
+    <div class="dock-phone" id="phoneBlock">
+      <span class="dock-label">Or dial from any phone</span>
+      <a id="phoneNumber" class="phone-number" href="#">—</a>
+    </div>
+    <form class="dock-code" id="codeForm" autocomplete="off">
+      <label class="dock-label" for="codeInput">Calling by phone? Enter the case code Sam gives you</label>
+      <div class="code-row">
+        <input id="codeInput" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="0000" aria-label="Case code" />
+        <button type="submit" class="ghost-btn">Open board</button>
+      </div>
+    </form>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="/vendor/twilio-voice.min.js"></script>
+  <script src="/board.js" type="module"></script>
+</body>
+</html>
