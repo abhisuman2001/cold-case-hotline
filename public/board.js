@@ -318,6 +318,51 @@ els.codeForm.addEventListener("submit", (e) => {
   toast(`Watching case <b>${code}</b>`);
 });
 
+// ── #demo: replays a scripted game on the board (no call, no credits) ────
+// Handy for checking the design and recording b-roll. Open /#demo
+async function runDemo(cfg) {
+  const chars = (active, comp = {}, cracked = []) =>
+    cfg.characters.map((c) => ({ ...c, composure: comp[c.id] ?? 1, cracked: cracked.includes(c.id) }));
+  const base = { caseNumber: cfg.caseNumber, caseTitle: cfg.caseTitle, caseCode: "4172", detectiveName: "Priya", strikes: 0, maxStrikes: 3, solved: false, closedUnsolved: false, rank: null, totalClues: cfg.totalClues };
+  const C = {
+    T1: { id: "T1", title: "Toxicology report", holder: "records", summary: "Digoxin (a heart medication) found in Victor's glass, not in the bottle." },
+    R3: { id: "R3", title: "Bar inventory ledger", holder: "records", summary: "Fourteen bottles of '96 Bellamy Reserve unaccounted for." },
+    L1: { id: "L1", title: "Leo's champagne racket", holder: "leo", summary: "Leo was selling the vintage on the side. The bottle he took up was already open." },
+    L2: { id: "L2", title: "Leo's sighting", holder: "leo", summary: "At 11:50 Leo saw Dr. Elena Marsh on the service stairs with her medical bag." },
+  };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let id = 1;
+  const say = async (speaker, speakerName, text) => {
+    const words = text.split(" ");
+    const lineId = id++;
+    addLine({ lineId, speaker, speakerName, text: words[0] });
+    for (const w of words.slice(1)) { await wait(speaker === "caller" ? 40 : 110); appendToLine(lineId, " " + w); }
+    await wait(500);
+  };
+  els.transcript.replaceChildren();
+  els.liveDot.classList.add("on");
+  startClock();
+  renderState({ ...base, activeSpeaker: "dispatcher", characters: chars("dispatcher"), clues: [C.T1] });
+  await say("dispatcher", "Sam Reyes", "Detective Priya. Back on the Harrow House file? Where do you want to start?");
+  await say("caller", "Priya", "Pull the bar's inventory for me.");
+  renderState({ ...base, activeSpeaker: "dispatcher", characters: chars("dispatcher", { leo: 0.67 }), clues: [C.T1, C.R3] });
+  toast("<b>Evidence pinned:</b> Bar inventory ledger");
+  await say("dispatcher", "Sam Reyes", "Fourteen bottles of the good stuff, gone. Want me to put you through to the bartender?");
+  await say("caller", "Priya", "Yes. Get me Leo.");
+  renderState({ ...base, activeSpeaker: "leo", characters: chars("leo", { leo: 0.67 }), clues: [C.T1, C.R3] });
+  await say("leo", "Leo Vance", "Leo's Last Call, best tacos in Port Bellamy. Oh. It's the detective.");
+  await say("caller", "Priya", "Fourteen bottles, Leo. Where did they go?");
+  renderState({ ...base, activeSpeaker: "leo", characters: chars("leo", { leo: 0.33 }, ["leo"]), clues: [C.T1, C.R3, C.L1] });
+  toast("<b>Evidence pinned:</b> Leo's champagne racket");
+  await say("leo", "Leo Vance", "Look, look, look. Okay. I sold a few. The bottle I took up was already open. But I didn't kill anybody.");
+  await say("caller", "Priya", "Then who else was on those stairs?");
+  renderState({ ...base, activeSpeaker: "leo", characters: chars("leo", { leo: 0, elena: 0.6 }, ["leo"]), clues: [C.T1, C.R3, C.L1, C.L2] });
+  toast("<b>Evidence pinned:</b> Leo's sighting");
+  await say("leo", "Leo Vance", "Dr. Marsh. Ten to midnight, going up, with that black bag of hers. I figured somebody was sick.");
+  await wait(1200);
+  renderState({ ...base, activeSpeaker: "dispatcher", characters: chars("dispatcher", { leo: 0, elena: 0, margaret: 0.5 }, ["leo", "elena"]), clues: [C.T1, C.R3, C.L1, C.L2], solved: true, rank: "Inspector" });
+}
+
 // ── Boot ─────────────────────────────────────────────────────────────────
 (async function boot() {
   const cfg = await (await fetch("/api/config")).json();
@@ -339,4 +384,5 @@ els.codeForm.addEventListener("submit", (e) => {
   } else {
     els.callHint.textContent = "Browser calling isn't configured. Dial the number instead.";
   }
+  if (location.hash === "#demo") runDemo(cfg);
 })();
