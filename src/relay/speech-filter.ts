@@ -4,48 +4,50 @@
  * split across several streamed chunks.
  */
 export class SpeechFilter {
-  private skipUntil: string | null = null;
-  private skipped = "";
-  private atStart = true;
+  private closer: string | null = null;
+  private held = "";
+  private lastWasSpace = true; // true at the start of a reply: no leading spaces
 
   push(chunk: string): string {
     let out = "";
     for (const ch of chunk) {
-      if (this.skipUntil) {
-        if (ch === this.skipUntil) {
-          this.skipUntil = null;
-          this.skipped = "";
+      if (this.closer) {
+        if (ch === this.closer) {
+          this.closer = null;
+          this.held = "";
           continue;
         }
-        this.skipped += ch;
+        this.held += ch;
         // A lone '*' or '[' that never closes: give the text back rather than swallow a sentence.
-        if (this.skipped.length > 60) {
-          out += this.skipped;
-          this.skipUntil = null;
-          this.skipped = "";
+        if (this.held.length > 60) {
+          out += this.emit(this.held);
+          this.closer = null;
+          this.held = "";
         }
         continue;
       }
-      if (ch === "*") { this.skipUntil = "*"; continue; }
-      if (ch === "[") { this.skipUntil = "]"; continue; }
-      if (ch === "#" || ch === "`" || ch === "_") continue;
-      // Collapse whitespace left behind by removed directions; no leading spaces.
-      if (/\s/.test(ch)) {
-        if (this.atStart || out.endsWith(" ")) continue;
-        out += " ";
-        continue;
-      }
-      this.atStart = false;
-      out += ch;
+      if (ch === "*") this.closer = "*";
+      else if (ch === "[") this.closer = "]";
+      else if (ch !== "#" && ch !== "`" && ch !== "_") out += this.emit(ch);
     }
     return out;
   }
 
-  /** Call at the end of a reply. */
-  flush(): string {
-    this.skipUntil = null;
-    this.skipped = "";
-    this.atStart = true;
-    return "";
+  /** End of a reply: discard any unclosed direction and reset. */
+  reset(): void {
+    this.closer = null;
+    this.held = "";
+    this.lastWasSpace = true;
+  }
+
+  private emit(text: string): string {
+    let out = "";
+    for (const ch of text) {
+      const space = /\s/.test(ch);
+      if (space && this.lastWasSpace) continue;
+      out += space ? " " : ch;
+      this.lastWasSpace = space;
+    }
+    return out;
   }
 }
